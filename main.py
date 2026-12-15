@@ -91,12 +91,24 @@ def produce_keyword(alice_bits: List[Tuple[int, str]], bob_bits: List[Tuple[int,
         str: Sifted shared password
     """
     keyword = []
+    total_bits = 0 
+    diff_bits = 0
     
     for (alice_bit, alice_base), (bob_bit, bob_base) in zip(alice_bits, bob_bits):
-        if alice_base == bob_base:
+        if alice_bit == bob_bit:
+            print(f"{alice_bit} {alice_base}    {bob_bit}   {bob_base} (V)")
             keyword.append(str(bob_bit))
             
-    return "".join(keyword)
+        else:
+            print(f"{alice_bit} {alice_base}    {bob_bit}   {bob_base} (F)")
+            
+            diff_bits += 1 
+            
+        total_bits += 1
+            
+            
+    qber = diff_bits / total_bits
+    return ("".join(keyword), qber)
 
 
 # MAIN PROGRAM
@@ -108,19 +120,22 @@ def main():
     # Alice and Bob choose their emission (Alice) and measurement (Bob) bases
     alice_bases = choose_sequence_bases(password_size=size_password)
     bob_bases = choose_sequence_bases(password_size=size_password)
+    # Eva chooses their bases
+    eva_bases = choose_sequence_bases(password_size=size_password)
     
     # Alice chooses the sequence of bits to be sent
     bits_sent = produce_sequence_sent_bits(bases=alice_bases)
     
-    # Bob measures the bits sent by Alice
-    bits_received = produce_sequence_received_bits(bits_received=bits_sent, bob_bases=bob_bases)
+    # Eva intercepts the bits sent by Alice
+    bits_intercepted = produce_sequence_received_bits(bits_received=bits_sent, bob_bases=eva_bases)
+    
+    # Bob measures the bits sent by Eva
+    bits_received = produce_sequence_received_bits(bits_received=bits_intercepted, bob_bases=bob_bases)
     
     # The final keyword is produced by comparison between the sent and received bits 
-    shared_key = produce_keyword(alice_bits=bits_sent, bob_bits=bits_received)
+    shared_key, qber = produce_keyword(alice_bits=bits_sent, bob_bits=bits_received)
     print(f"\nSifted Key ({len(shared_key)} bits): {shared_key}")
+    print(f"QBER: {qber}")
 
 if __name__ == "__main__":
     main()
-    
-# TODO: IMPLEMENTAR A EVA NO ALGORITMO E O CÁLCULO DE QBER
-# TODO: SERIA POSSÍVEL CONSEGUIR UMA SENHA DE EXATAMENTE 10 CARACTERES? 
