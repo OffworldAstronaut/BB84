@@ -118,7 +118,9 @@ def main():
     # The final keyword is produced by comparison between the sent and received bits 
     shared_key = produce_keyword(alice_bits=bits_sent, bob_bits=bits_received)
     print(f"\nSifted Key ({len(shared_key)} bits): {shared_key}")
-    
 
 if __name__ == "__main__":
     main()
+    
+# TODO: IMPLEMENTAR A EVA NO ALGORITMO E O CÁLCULO DE QBER
+# TODO: SERIA POSSÍVEL CONSEGUIR UMA SENHA DE EXATAMENTE 10 CARACTERES? 
